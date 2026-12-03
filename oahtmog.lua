@@ -1,3 +1,4 @@
+local OAHT_FAKEPOS_MODULE = (function()
 return function(context, env)
     local Players = game:GetService("Players")
     local RunService = game:GetService("RunService")
@@ -362,31 +363,6 @@ pcall(function()
 end)
 
 local OAHT_MY_RAGEMODE_MODULE = (function()
--- ============================================================================
---  my_ragemode.lua  --  ragebot "fake pos mode" for the oaht fork
---
---  While fake position (oaht_fakepos.lua) holds the character underground and
---  the ragebot's "fake pos mode" toggle is on, the ragebot never teleports:
---  every placement / hide question from the script's three workers (gun,
---  melee, knife) is answered with the underground CFrame fake position is
---  already writing, shots are encoded as leaving from that spot, and
---  oaht_modifiers.lua zeroes the item cooldowns (OAHT_RAGE_ZERO_COOLDOWN).
---
---  Seams the build wires into the script (getgenv, all optional):
---    OAHT_RAGE_PLACE(targetPart, targetPosition, targetEntity, spot) -> CFrame|nil
---    OAHT_RAGE_VOID(resolver) -> CFrame|nil
---    OAHT_RAGE_CAN_FIRE(now) -> boolean
---    OAHT_RAGE_ORIGIN(position) -> Vector3|nil
---  Health lead (rv_health_lead): with more HP than the target the ragebot
---  plays as usual; without it the body parks in the hide spot and fires only
---  in short ambush bursts, or at once when the target is low.
---  Outside fake pos mode every answer is nil / true: the script is unchanged,
---  except that fake position is told when the ragebot owns the root
---  (OAHT_RAGE_LAST_PLACE) so the two never write the same frame.
---
---  Plain Lua 5.1 syntax.  Called as OAHT_MY_RAGEMODE(context, env).
--- ============================================================================
-
 return function(context, env)
     local RunService = game:GetService("RunService")
     local Toggles = env.Toggles
@@ -623,22 +599,6 @@ pcall(function()
 end)
 
 local OAHT_MODIFIERS_MODULE = (function()
--- ============================================================================
---  oaht_modifiers.lua  --  oaht item info overrides on this script's items
---
---  oaht "Weapon Handling" cooldown overrides work by editing the item's
---  Info table in place and keeping the original to restore:
---      FireCooldown  : Info.ShootCooldown  = original * Percentage / 100
---      MeleeCooldown : Info.AttackCooldown = original * Percentage / 100
---  (its InfoModifier: rawget the original once per item, rawset the scaled
---  value, restore when disabled or the item goes away).  This does the same
---  for the local fighter's items, re-checked every Heartbeat so new items
---  (respawn, loadout change) pick it up and a disabled override restores.
---
---  Settings: menu-owned `im_*` rows (checkbox + percentage) in oaht_menu.lua.
---  Plain Lua 5.1 syntax.  Called as OAHT_KICIA_MODIFIERS(context, env).
--- ============================================================================
-
 return function(context, env)
     local Players = game:GetService("Players")
     local RunService = game:GetService("RunService")
@@ -738,33 +698,6 @@ pcall(function()
 end)
 
 local OAHT_MY_LEVEL_MODULE = (function()
--- ============================================================================
---  my_level.lua  --  oaht level + win spoofers, ported (read from
---  reference, 2026-11-29 / 2026-12-01: player_spoofer AttributeSink +
---  GuardedAttribute for "Level" and "StatisticDuelsWinStreak",
---  RequestDataHook rewriting Data.Level / CasualWins / RankedWins).
---
---  Two layers:
---    * attribute : a player attribute (what the nametag and the player list
---                  read) is set to the spoof value and guarded: when the game
---                  rewrites it, the new value is remembered as the original
---                  and the spoof is put back.  Disabling, or the player
---                  leaving, restores the original.
---                    Level                    <- level spoofer
---                    StatisticDuelsWinStreak  <- win spoofer ("N WS" flag)
---    * profile   : the profile page's Fetch (ViewProfile module) resolves
---                  Remotes.Misc.RequestProfile through a ReplicatedStorage
---                  upvalue; that upvalue is swapped for a proxy whose
---                  InvokeServer calls the real remote and rewrites
---                  Data.Level / Data.CasualWins / Data.RankedWins for spoofed
---                  players.  Reverted when nothing is spoofed.
---
---  Settings (menu-owned):
---    lvl_enabled, lvl_value, lvl_others, lvl_others_value
---    win_enabled, win_streak, win_casual, win_ranked, win_others
---  Plain Lua 5.1 syntax.  Called as OAHT_MY_LEVEL(context, env).
--- ============================================================================
-
 return function(context, env)
     local Players = game:GetService("Players")
     local RS = game:GetService("ReplicatedStorage")
@@ -1035,28 +968,6 @@ pcall(function()
 end)
 
 local OAHT_MY_AIMLINEAR_MODULE = (function()
--- ============================================================================
---  my_aimlinear.lua  --  oaht linear aim step behind stock aimbot.
---
---  Read from reference (2026-11-30): module b9 `compute` and cf `_Linear`
---  move the crosshair every frame by  delta.Unit * min(|delta|, Speed * 10)
---  screen pixels toward the target (nothing under 1 px); dh's mover turns
---  pixels into camera angles with  rad(FieldOfView) / ViewportSize.Y.
---
---  stock aimbot keeps everything else: target selection, FOV, the
---  delay-position smoothing of the aim point, sway, the toggle and keybind.
---  Only its last step -- cameraFrame:Lerp(lookAt(target), alpha) -- is
---  replaced through the OAHT_AIM_STEP seam, so old stock configs load as
---  before.  The existing "smoothing" slider (1..100 %) drives the speed:
---      speed = (101 - smoothing) / 100          (0.01 .. 1, oaht range)
---      px per frame = speed * 10
---  so 100 % is oaht slowest, 1 % its fastest; 90 % is about oaht
---  default (Speed 0.1, 1 px per frame).
---
---  Settings (menu-owned): aimbot_style ("linear" | "spring"),
---  aimbot_smoothing.  Plain Lua 5.1 syntax.  Called as OAHT_MY_AIMLINEAR(context, env).
--- ============================================================================
-
 return function(context, env)
     local Options = env.Options
 
@@ -1119,7 +1030,6 @@ pcall(function()
     end
 end)
 
--- ==========================================================================
 -- Hello from oaht
 if not game:IsLoaded() then
 	game.Loaded:Wait();
